@@ -1,0 +1,5 @@
+MI DÍA - Archivos de la app (PWA)
+
+Contenido: index.html (la app), manifest.webmanifest, sw.js, icon-192.png, icon-512.png.
+Sube TODOS estos archivos juntos, en la misma carpeta, a GitHub Pages.
+Para actualizar: sube solo el index.html nuevo con el mismo nombre.

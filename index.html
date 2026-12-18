@@ -552,7 +552,7 @@ return `<h1>Ajustes</h1><p class="sub">A tu gusto</p>
 <div class="card"><h2>Nutrición (opcional)</h2><label class="row"><input type="checkbox" data-act="nut" ${s.nut?'checked':''}><span class="grow">Activar seguimiento de comidas y macros</span></label><p class="mute" style="margin:0">Si lo dejas apagado, la app funciona igual y no aparece nada de nutrición.</p></div>
 <div class="card"><h2>Segundo cerebro (opcional)</h2><label class="row"><input type="checkbox" data-act="brain" ${s.brain?'checked':''}><span class="grow">Activar notas y datos importantes con búsqueda</span></label><p class="mute" style="margin:0">Guarda cosas como seguros, documentos y vencimientos. Si lo dejas apagado, no aparece nada.</p></div>
 <div class="card"><h2>Símbolo de moneda</h2><input id="s-cur" data-act="cur" maxlength="3" value="${esc(s.cur)}" aria-label="Símbolo de moneda"></div>
-<div class="card"><h2>Historial</h2><label class="row"><input type="checkbox" data-act="pastedit" ${s.pastedit!==false?'checked':''}><span class="grow">Editar días anteriores desde las tarjetas de semana</span></label><p class="mute" style="margin:0">Aplica a la tarjeta de semana de Finanzas y de Rutinas. La lista de movimientos del mes en Finanzas no cambia. Los días que aún no llegan no se pueden editar.</p></div>
+${ntfCard()}<div class="card"><h2>Historial</h2><label class="row"><input type="checkbox" data-act="pastedit" ${s.pastedit!==false?'checked':''}><span class="grow">Editar días anteriores desde las tarjetas de semana</span></label><p class="mute" style="margin:0">Aplica a la tarjeta de semana de Finanzas y de Rutinas. La lista de movimientos del mes en Finanzas no cambia. Los días que aún no llegan no se pueden editar.</p></div>
 <div class="card"><h2>Tutoriales</h2><p class="mute" style="margin-top:0">Vuelve a ver la guía de cada sección. Se abre al momento.</p><div class="grid"><button class="btn alt" data-act="tutplay" data-v="hoy">Inicio</button><button class="btn alt" data-act="tutplay" data-v="entreno">Entrenamientos</button><button class="btn alt" data-act="tutplay" data-v="habitos">Rutinas</button></div><div class="grid" style="margin-top:8px"><button class="btn alt" data-act="tutplay" data-v="finanzas">Finanzas</button><button class="btn" data-act="tutreset">Activar todos de nuevo</button></div>${tnote?`<p class="mute" role="status" style="margin-bottom:0">${tnote}</p>`:''}</div>
 <div class="card"><h2>Respaldo de datos</h2><p class="mute" style="margin-top:0">Tus datos viven en este navegador. Descarga el respaldo y guárdalo en un lugar seguro (Drive, correo). Para restaurar, abre el archivo o pega su contenido aquí y toca Restaurar. Último respaldo: ${S.set.lastBackup?new Date(S.set.lastBackup).toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}):'nunca'}.</p><textarea id="s-bk" rows="4" aria-label="Respaldo"></textarea><div class="grid"><button class="btn" data-act="bkdl">Descargar respaldo</button><button class="btn alt" data-act="csv">Exportar CSV</button></div><div class="grid" style="margin-top:8px"><button class="btn alt" data-act="backup">Ver en texto</button><label class="btn alt" style="text-align:center;cursor:pointer">Abrir archivo<input id="s-bkf" type="file" accept=".json,application/json" hidden></label></div><button class="btn alt full" style="margin-top:8px" data-act="restore">Restaurar</button>${m?`<p class="mute">${m}</p>`:''}</div>
 <button class="btn full ${armed?'warn':'alt'}" data-act="wipe">${armed?'Toca otra vez para borrar todo':'Borrar todos los datos'}</button>`}
@@ -725,14 +725,14 @@ const RS=r=>r.type==='week'?'Cada '+r.days.slice().sort((a,b)=>(a||7)-(b||7)).ma
 function viewMg(){
 const T=TT();
 if(mg.v==='edit'&&!T)mg={v:'list'};
-if(mg.v==='list')return `${BAR()}<h1>Plantillas</h1><p class="sub">Crea entrenamientos y asígnalos a tus días</p><div class="card">${S.tpls.length?S.tpls.map(t=>{const a=S.asg.filter(x=>x.tid===t.id);return `<div class="row"><div class="grow"><b>${esc(t.t)}</b><div class="mute">${t.ex.length} ejercicios · ${a.length?a.map(x=>RS(x.r)).join('; '):'Sin asignar'}</div></div>${ib('tedit','edit','Editar plantilla','data-id="'+t.id+'"')}${ib('tdel','trash',tdArm===t.id?'Toca otra vez para eliminar':'Eliminar plantilla','data-id="'+t.id+'"',tdArm===t.id?'armed':'del')}</div>`}).join(''):'<p class="mute">Aún no tienes plantillas.</p>'}</div>${tdArm?'<p class="mute neg">Toca otra vez la papelera roja para eliminar la plantilla.</p>':''}<button class="btn full" data-act="tnew">Nueva plantilla</button><p></p>${ib('mgclose','back','Volver')}`;
+if(mg.v==='list')return `${BAR()}<h1>Plantillas</h1><p class="sub">Crea entrenamientos y asígnalos a tus días</p><div class="card">${S.tpls.length?S.tpls.map(t=>{const a=S.asg.filter(x=>x.tid===t.id);return `<div class="row"><div class="grow"><b>${esc(t.t)}</b><div class="mute">${t.ex.length} ejercicios${t.rt?' · 🔔 '+t.rt:''} · ${a.length?a.map(x=>RS(x.r)).join('; '):'Sin asignar'}</div></div>${ib('tedit','edit','Editar plantilla','data-id="'+t.id+'"')}${ib('tdel','trash',tdArm===t.id?'Toca otra vez para eliminar':'Eliminar plantilla','data-id="'+t.id+'"',tdArm===t.id?'armed':'del')}</div>`}).join(''):'<p class="mute">Aún no tienes plantillas.</p>'}</div>${tdArm?'<p class="mute neg">Toca otra vez la papelera roja para eliminar la plantilla.</p>':''}<button class="btn full" data-act="tnew">Nueva plantilla</button><p></p>${ib('mgclose','back','Volver')}`;
 const A=S.asg.filter(x=>x.tid===T.id),f=af;
 const fld=f.type==='week'?`<div class="chips">${[1,2,3,4,5,6,0].map(d=>`<button class="chip ${f.days.includes(d)?'on':''}" data-act="afday" data-d="${d}" aria-label="${DAYS[d]}">${DAYA[d].slice(0,2)}</button>`).join('')}</div>`
 :f.type==='every'?`<div class="grid3"><label><span>Cada</span><input id="af-n" type="number" min="1" value="15"></label><label><span>Unidad</span><select id="af-u"><option value="d">días</option><option value="w">semanas</option></select></label><label><span>Desde</span><input id="af-s" type="date" value="${today()}"></label></div>`
 :f.type==='month'?`<label><span class="mute">Día del mes</span><input id="af-m" type="number" min="1" max="31" value="1"></label>`
 :`<input id="af-d" type="date" value="${today()}" aria-label="Fecha">`;
 return `${BAR()}<h1>Plantilla</h1><p class="sub">Ejercicios y cuándo se repite</p>
-<div class="card"><input data-act="dayt" value="${esc(T.t)}" aria-label="Nombre de la plantilla" maxlength="30">
+<div class="card"><input data-act="dayt" value="${esc(T.t)}" aria-label="Nombre de la plantilla" maxlength="30"><p class="mute" style="margin:10px 0 4px">Avisar a las (opcional)</p><input type="time" data-act="trt" value="${T.rt||''}" aria-label="Hora del aviso">
 ${T.ex.length?T.ex.map((e,i)=>`<div class="edex"><div class="top"><input data-act="exn" data-i="${i}" value="${esc(e.n)}" aria-label="Ejercicio" maxlength="40">${ib('exdel','trash','Quitar ejercicio','data-i="'+i+'"','del')}</div><div class="grid3"><label><span>Tipo</span><select data-act="exk" data-i="${i}"><option value="r" ${e.k==='r'?'selected':''}>Repeticiones</option><option value="t" ${e.k==='t'?'selected':''}>Tiempo</option></select></label><label><span>${e.k==='t'?'Minutos':'Repeticiones'}</span><input type="number" data-act="exq" data-i="${i}" value="${e.q}" min="0.5" step="0.5"></label><label><span>Series</span><input type="number" data-act="exs" data-i="${i}" value="${e.s}" min="1" max="10" step="1"></label></div></div>`).join(''):'<p class="mute">Sin ejercicios todavía.</p>'}
 <div class="edex"><select id="lib" aria-label="Ejercicios predefinidos">${LIB.map((g,a)=>`<optgroup label="${g[0]}">${g[1].map((e,b)=>`<option value="${a}.${b}">${e[0]}</option>`).join('')}</optgroup>`).join('')}</select><div class="grid" style="margin-top:8px"><button class="btn" data-act="addlib">Agregar</button><button class="btn alt" data-act="addnew">Ejercicio propio</button></div></div></div>
 <div class="card"><h2>Cuándo se repite</h2>${A.length?A.map(x=>`<div class="row"><span class="grow">${RS(x.r)}</span>${ib('adel','trash','Quitar asignación','data-id="'+x.id+'"','del')}</div>`).join(''):'<p class="mute">Aún no está asignada a ningún día.</p>'}
@@ -831,7 +831,7 @@ const SEC={strip,week:finWeekHTML(),bal:sBal,mov:sMov,goal:S.goals.length?sGoal:
 const mnavH=h.match(/<div class="mnav fmn">[\s\S]*?<\/div>/)[0];h=h.replace(mnavH,'');
 const pp=S.tx.filter(x=>x.pend&&x.type==='out'&&(facc==='all'||x.acc===facc||x.to===facc)),ptot=pp.reduce((a,x)=>a+x.amt,0),sh2=ing+gas?ing/(ing+gas)*100:0;
 const wkH=finWeekHTML(),cut=wkH.indexOf('<div class="card"><h2 style="margin:0 0 4px;text-transform:capitalize">'),wkBar2=cut<0?wkH:wkH.slice(0,cut),dayCard=cut<0?'':wkH.slice(cut);
-h+=`<div class="fin">${wkBar2}${strip}<div class="card fhero"><div class="fhm">${mnavH}</div><div class="fhb"><div class="fring${ing+gas?'':' nul'}" style="--g:${sh2.toFixed(1)}"><div><b>${mn(ing-gas)}</b><span>Balance</span></div></div><div class="fboxes"><div class="fbox in"><span>Ingresos</span><b>${money(ing)}</b></div><div class="fbox out"><span>Gastos</span><b>${money(gas)}</b></div><div class="fbox pay"><span>Pagos pendientes${pp.length?' · '+pp.length:''}</span><b>${money(ptot)}</b></div></div></div>${fut}</div>${dayCard}</div>`;
+h+=`<div class="fin">${wkBar2}${strip}<div class="card fhero"><div class="fhm">${mnavH}</div><div class="fhb"><div class="fring${ing+gas?'':' nul'}" style="--g:${sh2.toFixed(1)}"><div><b>${mn(facc==='all'?S.accs.reduce((s,a)=>s+accBal(a.id),0):accBal(facc))}</b><span>Saldo</span></div></div><div class="fboxes"><div class="fbox in"><span>Ingresos</span><b>${money(ing)}</b></div><div class="fbox out"><span>Gastos</span><b>${money(gas)}</b></div><div class="fbox pay"><span>Pagos pendientes${pp.length?' · '+pp.length:''}</span><b>${money(ptot)}</b></div></div></div>${fut}</div>${dayCard}</div>`;
 const FT=[['mov','Mes',sMov],['pend','Pagos y metas',sPend+(S.goals.length?sGoal:'')+(S.bud.length?sBud:'')+sBal],['ana','Análisis',sDon+sTre]];
 if(!FT.some(t=>t[0]===fsub))fsub='mov';
 h+=`<div class="seg ftabs">${FT.map(t=>`<button data-fsub="${t[0]}" aria-pressed="${fsub===t[0]}">${t[1]}</button>`).join('')}</div>`+FT.find(t=>t[0]===fsub)[2];
@@ -1066,7 +1066,7 @@ const hStreak=h=>{if(h.k==='q'&&h.rel&&h.rel[dk()])return 0;const d=new Date();l
 const hTodayList=()=>S.habits.filter(h=>hDue(h,new Date()));
 const rTxt=r=>!r?'Todos los días':r.type==='week'?r.days.slice().sort((a,b)=>(a+6)%7-(b+6)%7).map(d=>DAYA[d]).join(', '):r.type==='every'?`Cada ${r.n} ${r.u==='w'?(r.n===1?'semana':'semanas'):(r.n===1?'día':'días')}`:`El día ${r.dom} de cada mes`;
 const habBtns=h=>hord?ib('hmove','up','Subir','data-id="'+h.id+'" data-v="-1"')+ib('hmove','down','Bajar','data-id="'+h.id+'" data-v="1"'):ib('hfic','chart','Ver ficha','data-id="'+h.id+'"')+ib('hedit','edit','Editar rutina','data-id="'+h.id+'"')+ib('delhab','trash','Eliminar rutina','data-id="'+h.id+'"','del');
-const hq=()=>{if(document.getElementById('h-qg')){hdr.qg=val('h-qg');hdr.qu=val('h-qu')}const t=document.getElementById('h-st');if(t)hdr.st=t.value};
+const hq=()=>{const rr=document.getElementById('h-rt');if(rr)hdr.rt=rr.value;if(document.getElementById('h-qg')){hdr.qg=val('h-qg');hdr.qu=val('h-qu')}const t=document.getElementById('h-st');if(t)hdr.st=t.value};
 const qStep=g=>g>=100?10:g>=12?5:1;
 const habRowQ=h=>{const k=dk(),c=(h.cnt&&h.cnt[k])||0,g=h.q.g,on=hDone(h,k),s=hStreak(h),p=Math.min(100,Math.round(c/g*100));
 return `<div class="row ${on?'done':''}"><span class="grow"><span class="t">${esc(h.name)}</span><br><span class="mute">${c} de ${g}${h.q.u?' '+esc(h.q.u):''}${s?` · racha de ${s} ${s===1?'día':'días'}`:''}</span><div class="bar"><i style="width:${p}%"></i></div></span><button class="qb" data-act="hq" data-id="${h.id}" data-v="-1" aria-label="Quitar">−</button><button class="qb" data-act="hq" data-id="${h.id}" data-v="1" aria-label="Sumar">+</button>${habBtns(h)}</div>`};
@@ -1133,7 +1133,7 @@ if(G.done){o.innerHTML=`<div class="gmc"><p class="gmk">${esc(h.name)}</p><h1 cl
 const s=h.st[G.i],last=G.i===n-1,tm=G.fin?'¡Tiempo!':gFmt(G.pause?G.left:G.end?G.end-Date.now():0);
 o.innerHTML=`<div class="gmc"><p class="gmk">${esc(h.name)} · Paso ${G.i+1} de ${n}</p><div class="gmbar"><i style="width:${Math.round(G.i/n*100)}%"></i></div><h1 class="gmt">${esc(s.n)}</h1>${s.m?`<div class="gmtime" id="gmt">${tm}</div>`:''}<div class="gmb"><button class="gb${G.fin?' pulse':''}" data-g="next">${last?'Terminar':'Listo, siguiente'}</button>${s.m&&!G.fin?`<button class="gb alt" data-g="pause">${G.pause?'Reanudar':'Pausar'}</button>`:''}<button class="gb alt" data-g="skip">Saltar</button></div><button class="gl" data-g="exit">Salir</button></div>`;
 o.querySelector('[data-g=next]').focus()};
-const habRow0=h=>{const k=dk(),on=hDone(h,k),au=!h.done[k]&&on,s=hStreak(h);return `<label class="row ${on?'done':''}"><input type="checkbox" data-act="hab" data-id="${h.id}" ${on?'checked':''} ${au?'disabled':''}><span class="grow"><span class="t">${esc(h.name)}</span><br><span class="mute">${au?'Se marcó sola · ':''}${rTxt(h.r)}${s?` · racha de ${s} ${s===1?'día':'días'}`:''}</span></span>${habBtns(h)}</label>`};
+const habRow0=h=>{const k=dk(),on=hDone(h,k),au=!h.done[k]&&on,s=hStreak(h);return `<label class="row ${on?'done':''}"><input type="checkbox" data-act="hab" data-id="${h.id}" ${on?'checked':''} ${au?'disabled':''}><span class="grow"><span class="t">${esc(h.name)}</span><br><span class="mute">${au?'Se marcó sola · ':''}${rTxt(h.r)}${h.rt?' · 🔔 '+h.rt:''}${s?` · racha de ${s} ${s===1?'día':'días'}`:''}</span></span>${habBtns(h)}</label>`};
 const habOff=h=>`<div class="row"><span class="grow"><span class="t">${esc(h.name)}</span><br><span class="mute">${rTxt(h.r)}</span></span>${habBtns(h)}</div>`;
 function habForm(){const d=hdr,ty=d.type;
 const fld=ty==='week'?`<div class="chips">${[1,2,3,4,5,6,0].map(x=>`<button class="chip ${d.days.includes(x)?'on':''}" data-act="hday" data-d="${x}" aria-label="${DAYS[x]}">${DAYA[x].slice(0,2)}</button>`).join('')}</div>`
@@ -1146,7 +1146,7 @@ ${d.k==='q'?'<p class="mute" style="margin:0 0 4px;font-size:.85rem">Cuenta los 
 <p class="mute" style="margin:12px 0 6px">Pasos en orden (opcional)</p><textarea id="h-st" rows="4" maxlength="700" placeholder="Tomar agua&#10;Estirar (5)&#10;Planificar el día (3)" aria-label="Pasos">${esc(d.st||'')}</textarea><p class="mute" style="margin:4px 0 4px;font-size:.8rem">Un paso por línea; el tiempo en minutos va entre paréntesis. Con pasos se ignora la meta con cantidad.</p>`}
 <p class="mute" style="margin:12px 0 6px">Momento del día</p><div class="seg s4">${MOM.map(m=>`<button data-act="hw" data-v="${m[0]}" aria-pressed="${d.w===m[0]}">${m[2]}</button>`).join('')}</div>
 ${d.k==='q'?'':`<p class="mute" style="margin:6px 0">Se repite</p><select data-act="htype" aria-label="Frecuencia">${opt([['daily','Todos los días'],['week','Días de la semana'],['every','Cada cierto tiempo'],['month','Cada mes']],ty)}</select><div style="margin-top:8px">${fld}</div>
-<p class="mute" style="margin:12px 0 6px">Marcar automáticamente</p><select data-act="hauto" aria-label="Marcar automáticamente">${opt([['','No, la marco yo'],['ent','Al cumplir mi entrenamiento de hoy'],['fin','Al registrar un movimiento en Finanzas']],d.a)}</select>`}
+<p class="mute" style="margin:12px 0 6px">Avisar a las (opcional)</p><input id="h-rt" type="time" value="${esc(d.rt||'')}" aria-label="Hora del aviso"><p class="mute" style="margin:12px 0 6px">Marcar automáticamente</p><select data-act="hauto" aria-label="Marcar automáticamente">${opt([['','No, la marco yo'],['ent','Al cumplir mi entrenamiento de hoy'],['fin','Al registrar un movimiento en Finanzas']],d.a)}</select>`}
 ${hmsg?`<p class="mute neg" style="margin:8px 0 0">${hmsg}</p>`:''}
 <div class="grid" style="margin-top:12px"><button class="btn" data-act="hsave">Guardar</button><button class="btn alt" data-act="hcancel">Cancelar</button></div></div>`}
 function viewHab(){
@@ -1263,8 +1263,12 @@ if(a==='bkdl')bkFile();
 else if(a==='csv')csvExport();
 else if(a==='wkx'){const W=WS[el.dataset.s],v=Number(el.dataset.v);W.off+=v;if(W.sel){const q=pd(W.sel);q.setDate(q.getDate()+7*v);W.sel=dk(q)}}
 else if(a==='dsel'){WS[el.dataset.s].sel=el.dataset.k}
-else if(a==='hnew'){hdr={id:null,name:'',w:'',a:'',type:'daily',days:[],n:2,u:'d',dom:1,qg:'',qu:'',k:'d',st:''};hmsg=''}
-else if(a==='hedit'){hfic=null;const x=S.habits.find(q=>q.id===id);if(!x)return;const r=x.r||{};hdr={id:x.id,name:x.name,w:x.w,a:x.a,type:x.r?r.type:'daily',days:(r.days||[]).slice(),n:r.n||2,u:r.u||'d',dom:r.dom||1,start:r.start,qg:x.q?x.q.g:'',qu:x.q?x.q.u:'',k:x.k||'d',st:(x.st||[]).map(p=>p.n+(p.m?' ('+p.m+')':'')).join('\n')};hmsg=''}
+else if(a==='ntfon'){ntfAsk();return}
+else if(a==='ntfoff'){S.set.ntf=false}
+else if(a==='ntftest'){ntfShow({id:'prueba',title:'Mi día',body:'Así se verán tus avisos.',go:'hoy'});return}
+else if(a==='icsdl'){icsDownload();return}
+else if(a==='hnew'){hdr={id:null,name:'',w:'',a:'',type:'daily',days:[],n:2,u:'d',dom:1,qg:'',qu:'',k:'d',st:'',rt:''};hmsg=''}
+else if(a==='hedit'){hfic=null;const x=S.habits.find(q=>q.id===id);if(!x)return;const r=x.r||{};hdr={id:x.id,name:x.name,rt:x.rt||'',w:x.w,a:x.a,type:x.r?r.type:'daily',days:(r.days||[]).slice(),n:r.n||2,u:r.u||'d',dom:r.dom||1,start:r.start,qg:x.q?x.q.g:'',qu:x.q?x.q.u:'',k:x.k||'d',st:(x.st||[]).map(p=>p.n+(p.m?' ('+p.m+')':'')).join('\n')};hmsg=''}
 else if(a==='hcancel'){hdr=null;hmsg=''}
 else if(a==='hkind'){hdr.name=val('h-name');hq();hdr.k=el.dataset.v}
 else if(a==='hw'){hdr.name=val('h-name');hq();hdr.w=el.dataset.v}
@@ -1275,7 +1279,7 @@ let r=null;const ty=hdr.k==='q'?'daily':hdr.type;
 if(ty==='week'){if(!hdr.days.length){hmsg='Elige al menos un día.';render();return}r={type:'week',days:hdr.days.slice()}}
 else if(ty==='every')r={type:'every',n:Math.max(1,parseInt(val('h-n'))||1),u:hdr.u,start:hdr.start||dk()};
 else if(ty==='month')r={type:'month',dom:Math.min(31,Math.max(1,parseInt(val('h-dom'))||1))};
-const qe=document.getElementById('h-qg'),qg=qe?parseInt(qe.value)||0:0,qu=qe?val('h-qu').trim().slice(0,14):'';const iq=hdr.k==='q',se=document.getElementById('h-st'),st=(!iq&&!hdr.a&&se)?se.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,12).map(l=>{const m=l.match(/^(.*?)\s*\((\d{1,3})\s*(?:min)?\)\s*$/);return m&&m[1]?{n:m[1].slice(0,60),m:Math.min(+m[2],180)}:{n:l.slice(0,60),m:0}}):[],o={name:nm,w:hdr.w,a:iq?'':hdr.a,r,q:(!iq&&!st.length&&qg>0&&!hdr.a)?{g:Math.min(qg,9999),u:qu}:null,st:st.length?st:null,k:iq?'q':'d'};
+const qe=document.getElementById('h-qg'),qg=qe?parseInt(qe.value)||0:0,qu=qe?val('h-qu').trim().slice(0,14):'';const iq=hdr.k==='q',se=document.getElementById('h-st'),st=(!iq&&!hdr.a&&se)?se.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,12).map(l=>{const m=l.match(/^(.*?)\s*\((\d{1,3})\s*(?:min)?\)\s*$/);return m&&m[1]?{n:m[1].slice(0,60),m:Math.min(+m[2],180)}:{n:l.slice(0,60),m:0}}):[],o={name:nm,w:hdr.w,a:iq?'':hdr.a,r,q:(!iq&&!st.length&&qg>0&&!hdr.a)?{g:Math.min(qg,9999),u:qu}:null,st:st.length?st:null,k:iq?'q':'d',rt:((document.getElementById('h-rt')||{}).value||'')};
 if(hdr.id){const e=S.habits.find(q=>q.id===hdr.id);Object.assign(e,o);if(e.q&&e.cnt)for(const d in e.cnt){if(e.cnt[d]>=e.q.g)e.done[d]=true;else delete e.done[d]}}else S.habits.push(Object.assign({id:Date.now(),done:{},cr:dk()},o));
 hdr=null;hmsg=''}
 else if(a==='delhab')S.habits=S.habits.filter(h=>h.id!==id);
@@ -1349,9 +1353,63 @@ else if(el.dataset.act==='mnote'){const k=dk();(S.mood[k]=S.mood[k]||{}).n=el.va
 else if(el.dataset.act==='name'){S.set.name=el.value.trim().slice(0,30);save();return}
 else if(el.dataset.act==='cur'){S.set.cur=el.value.trim().slice(0,3)||'$';save();return}
 else if(el.dataset.act==='aftype'){af.type=el.value;render();return}
+else if(el.dataset.act==='trt'){const T=S.tpls.find(t=>t.id===mg.id);if(T){T.rt=el.value||'';save()}return}
 else if(['dayt','exn','exk','exq','exs'].includes(el.dataset.act)){exEdit(el);return}
 else return;
 save();render()});
+
+/* ===== Avisos (app) y calendario (.ics) ===== */
+const ntfOK=()=>'Notification' in window;
+const ntfPerm=()=>ntfOK()?Notification.permission:'no';
+function ntfAsk(){if(!ntfOK())return;try{const r=Notification.requestPermission(p=>{S.set.ntf=p==='granted';save();render()});if(r&&r.then)r.then(p=>{S.set.ntf=p==='granted';save();render()})}catch(e){}}
+function ntfToday(n){const k=dk(n),out=[];
+S.habits.forEach(x=>{if(x.rt&&hDue(x,n)&&!hDone(x,k))out.push({id:'h'+x.id,t:x.rt,title:'Rutina: '+x.name,body:'Te toca ahora.',go:'habitos'})});
+tplsOn(n).forEach(t=>{if(t.rt&&!S.fin[k])out.push({id:'e'+t.id,t:t.rt,title:'Entrenar: '+t.t,body:t.ex.length+' ejercicios te esperan.',go:'entreno'})});
+return out}
+async function ntfShow(it){const o={body:it.body,icon:'icon-192.png',badge:'icon-192.png',tag:it.id,data:{go:it.go}};
+try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(it.title,o);return}}catch(e){}
+try{new Notification(it.title,o)}catch(e){}}
+function ntfCheck(catchUp){if(!S.set.ntf||ntfPerm()!=='granted')return;
+const n=new Date(),k=dk(n),now=n.getHours()*60+n.getMinutes();S.fired=S.fired||{};let ch=false;
+for(const x in S.fired)if(!x.startsWith(k)){delete S.fired[x];ch=true}
+for(const it of ntfToday(n)){const p=it.t.split(':'),m=(+p[0])*60+(+p[1]),key=k+'|'+it.id;if(S.fired[key])continue;if(now>=m&&now-m<=(catchUp?180:2)){ntfShow(it);S.fired[key]=1;ch=true}}
+if(ch)save()}
+const DOW=['SU','MO','TU','WE','TH','FR','SA'];
+function ntfAll(){const out=[];
+S.habits.forEach(x=>{if(x.rt)out.push({uid:'rutina-'+x.id,title:'Rutina: '+x.name,t:x.rt,r:x.r||null})});
+S.asg.forEach((a,i)=>{const t=S.tpls.find(q=>q.id===a.tid);if(t&&t.rt)out.push({uid:'entreno-'+t.id+'-'+i,title:'Entrenar: '+t.t,t:t.rt,r:a.r})});
+return out}
+function icsInfo(it){const t0=new Date();t0.setHours(0,0,0,0);let d=null;
+for(let i=0;i<400;i++){const q=new Date(t0);q.setDate(t0.getDate()+i);if(!it.r||hit(it.r,q)){d=q;break}}
+if(!d)return null;const r=it.r;let rr='';
+if(!r)rr='FREQ=DAILY';else if(r.type==='week')rr='FREQ=WEEKLY;BYDAY='+r.days.map(x=>DOW[x]).join(',');
+else if(r.type==='every')rr='FREQ='+(r.u==='w'?'WEEKLY':'DAILY')+';INTERVAL='+r.n;
+else if(r.type==='month')rr='FREQ=MONTHLY;BYMONTHDAY='+r.dom;
+const p=it.t.split(':'),s=new Date(d);s.setHours(+p[0],+p[1],0,0);const e=new Date(s.getTime()+15*60000);
+const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+return{s:f(s),e:f(e),rr}}
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const icsFold=l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l};
+function icsText(){const now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mi dia//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Mi día'];
+ntfAll().forEach(it=>{const i=icsInfo(it);if(!i)return;
+L.push('BEGIN:VEVENT','UID:'+it.uid+'@midia','DTSTAMP:'+st,'DTSTART:'+i.s,'DTEND:'+i.e,'SUMMARY:'+icsEsc(it.title));
+if(i.rr)L.push('RRULE:'+i.rr);
+L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(it.title),'TRIGGER:-PT0M','END:VALARM','END:VEVENT')});
+L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
+function icsDownload(){const t=icsText(),f=new File([t],'mi-dia-recordatorios.ics',{type:'text/calendar'});
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Mi día'}).catch(()=>{});return}}catch(e){}
+const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function gcalURL(it){const i=icsInfo(it);if(!i)return '';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.title)+'&dates='+i.s+'/'+i.e+(i.rr?'&recur='+encodeURIComponent('RRULE:'+i.rr):'')}
+function ntfCard(){const s=S.set,all=ntfAll(),ok=ntfOK(),pm=ntfPerm(),on=s.ntf&&pm==='granted';
+const st=!ok?'<p class="mute neg" style="margin:0">Este navegador no permite avisos.</p>':on?'<p class="mute" style="margin:0 0 8px">Avisos activados en este dispositivo.</p><div class="grid"><button class="btn alt" data-act="ntftest">Probar aviso</button><button class="btn alt" data-act="ntfoff">Desactivar</button></div>':pm==='denied'?'<p class="mute neg" style="margin:0">Los avisos están bloqueados. Actívalos en los ajustes del navegador o de la app para este sitio.</p>':'<button class="btn full" data-act="ntfon">Activar avisos en este dispositivo</button>';
+const rows=all.map(it=>{const u=gcalURL(it);return `<div class="row"><span class="grow"><b>${esc(it.title)}</b><br><span class="mute">${esc(it.t)} · ${it.r?esc(RS?RS(it.r):''):'Todos los días'}</span></span>${u?`<a class="btn alt" style="padding:8px 12px;text-decoration:none;display:inline-block" href="${u}" target="_blank" rel="noopener">Google Calendar</a>`:''}</div>`}).join('');
+return `<div class="card"><h2>Avisos</h2><p class="mute" style="margin:0 0 10px">Pon una hora en "Avisar a las" dentro de una rutina o de una plantilla de entrenamiento y la app te avisará.</p>${st}<p class="mute" style="margin:10px 0 0;font-size:.8rem">La app solo puede avisar mientras esté abierta o haya estado activa hace poco. Para que suene con la app cerrada, pasa tus avisos al calendario.</p></div>
+<div class="card"><h2>Pasar al calendario</h2>${all.length?`${rows}<button class="btn full" style="margin-top:10px" data-act="icsdl">Descargar todos (.ics)</button>`:'<p class="mute" style="margin:0">Aún no tienes horas de aviso. Agrégalas en tus rutinas o plantillas.</p>'}<p class="mute" style="margin:10px 0 0;font-size:.8rem">Es una copia: si borras o cambias un aviso aquí, el calendario no se entera. Lo más limpio es importar el archivo en un calendario aparte llamado "Mi día", así puedes borrarlo completo y volver a importar.</p></div>`}
+setInterval(()=>ntfCheck(false),20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfCheck(true)});
+setTimeout(()=>ntfCheck(true),1500);
+/* ===== fin avisos ===== */
 let hk=dk()+new Date().getHours();
 /* ===== Respaldo ===== */
 const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};

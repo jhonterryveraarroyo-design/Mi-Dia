@@ -1,0 +1,25 @@
+MI DÍA 2.2 - Código modularizado
+
+Esta versión separa el JavaScript en archivos por responsabilidad, sin cambiar el modelo de datos ni la clave localStorage vida-v1.
+
+Estructura:
+- index.html: interfaz y estilos.
+- js/core.js: lógica compartida, vistas principales y eventos generales.
+- js/notifications.js: avisos y exportación al calendario (.ics).
+- js/backup.js: copias de seguridad, restauración y exportación CSV.
+- js/dashboard.js: tablero personalizable y sus interacciones.
+- js/pwa.js: registro del Service Worker y solicitud de almacenamiento persistente.
+- sw.js: caché y funcionamiento PWA.
+- manifest.webmanifest e iconos: instalación.
+
+IMPORTANTE: publica todos los archivos y carpetas manteniendo esta estructura. No subas solo index.html.
+
+Compatibilidad y seguridad:
+- Se conserva la clave de almacenamiento vida-v1.
+- Se conserva el formato de respaldo existente.
+- Los scripts se cargan en orden como scripts clásicos para mantener las dependencias compartidas de la versión anterior.
+- El Service Worker utiliza mi-dia-v9 y precarga los archivos JavaScript.
+
+Antes de actualizar una instalación existente, descarga un respaldo JSON desde Ajustes. Después de publicar, recarga la aplicación; si muestra una versión anterior, cierra la PWA y vuelve a abrirla.
+
+Esta entrega es una reorganización estructural. No sustituye una prueba funcional completa en navegador ni una prueba de restauración con datos reales.

@@ -1,15 +1,25 @@
-// MI DÍA 2.2 — core.js
+// MI DÍA 2.4.1 — core.js
 // Scripts clásicos cargados en orden para conservar las dependencias existentes.
-const KEY='vida-v1';
+const LEGACY_KEY='vida-v1', ACCOUNTS_KEY='mi-dia-accounts-v1';
+let KEY=LEGACY_KEY, activeAccountId='principal', accountRegistry=[];
 const BACKUP_APP='mi-dia',BACKUP_VERSION=1;
+function initAccounts(){
+  try{
+    const raw=localStorage.getItem(ACCOUNTS_KEY);
+    if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.accounts)&&parsed.accounts.length){accountRegistry=parsed.accounts.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&typeof a.key==='string');activeAccountId=accountRegistry.some(a=>a.id===parsed.activeId)?parsed.activeId:accountRegistry[0].id;}}
+    if(!accountRegistry.length){accountRegistry=[{id:'principal',name:'Cuenta principal',key:LEGACY_KEY,createdAt:Date.now()}];activeAccountId='principal';persistAccounts();const oldHistory=localStorage.getItem('mi-dia-history-v1');if(oldHistory&&!localStorage.getItem('mi-dia-history-v1:principal'))localStorage.setItem('mi-dia-history-v1:principal',oldHistory);}
+    KEY=accountRegistry.find(a=>a.id===activeAccountId).key;
+  }catch(e){accountRegistry=[{id:'principal',name:'Cuenta principal',key:LEGACY_KEY,createdAt:Date.now()}];activeAccountId='principal';KEY=LEGACY_KEY;}
+}
+function persistAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify({activeId:activeAccountId,accounts:accountRegistry}));}
+function accountPanel(){return `<div class="card"><h2>Cuentas de este dispositivo</h2><p class="mute">Cada cuenta mantiene sus propios datos en este navegador. Por ahora no hay inicio de sesión ni sincronización entre dispositivos.</p><label for="account-select">Cuenta activa</label><select id="account-select" class="full">${accountRegistry.map(a=>`<option value="${esc(a.id)}" ${a.id===activeAccountId?'selected':''}>${esc(a.name)}</option>`).join('')}</select><button class="btn alt full" style="margin-top:8px" data-act="accountadd">Crear otra cuenta local</button></div>`;}
+function loadAccountData(){S=null;recoveryRaw='';storageIssue='';try{const stored=localStorage.getItem(KEY);if(stored){try{S=JSON.parse(stored)}catch(e){recoveryRaw=stored;storageIssue='No se pudieron leer los datos guardados. No se sobrescribirán automáticamente.'}}}catch(e){storageIssue='El navegador no permite acceder al almacenamiento local.'}if(S){try{if(!S||typeof S!=='object'||Array.isArray(S)||!Array.isArray(S.habits)||!Array.isArray(S.tx))throw new Error('Estructura inválida')}catch(e){try{recoveryRaw=localStorage.getItem(KEY)||''}catch(_){}storageIssue='Los datos guardados tienen una estructura dañada. Se conservarán y no se sobrescribirán automáticamente.';S=null}}if(!S)S=JSON.parse(JSON.stringify(DEF));}
+function switchAccount(id){const next=accountRegistry.find(a=>a.id===id);if(!next||id===activeAccountId)return false;if(!save())return false;activeAccountId=id;KEY=next.key;persistAccounts();loadAccountData();mergeSet();return true;}
+
 const DEF={habits:[{id:1,name:'Tomar agua al despertar',done:{}},{id:2,name:'Planificar el día',done:{}},{id:3,name:'Leer 15 minutos',done:{}}],tx:[],goal:{name:'Fondo de emergencia',target:300,saved:0},wk:{}};
 let S=null,storageIssue='',recoveryRaw='';
-try{
-  const stored=localStorage.getItem(KEY);
-  if(stored){try{S=JSON.parse(stored)}catch(e){recoveryRaw=stored;storageIssue='No se pudieron leer los datos guardados. No se sobrescribirán automáticamente.'}}
-}catch(e){storageIssue='El navegador no permite acceder al almacenamiento local.'}
-if(S){try{validateBackup(S)}catch(e){recoveryRaw=recoveryRaw||'';try{recoveryRaw=localStorage.getItem(KEY)||''}catch(_){};storageIssue='Los datos guardados tienen una estructura dañada. Se conservarán y no se sobrescribirán automáticamente.';S=null}}
-if(!S)S=JSON.parse(JSON.stringify(DEF));
+initAccounts();
+loadAccountData();
 const PAL=[
 {id:'bosque',n:'Bosque',a:'#1b6b5a',d:'#4fc3a8',c:['#e4572e','#4c6ef5','#2f9e72']},
 {id:'oceano',n:'Océano',a:'#0f5fa8',d:'#6fb3f2',c:['#0f6fb8','#00796b','#5c6bc0']},
@@ -36,7 +46,7 @@ applyTheme()};
 mergeSet();
 const save=()=>{
   if(recoveryRaw){storageIssue='Hay datos locales que no se pudieron leer. Exporta o recupera esos datos antes de guardar cambios.';return false}
-  try{localStorage.setItem(KEY,JSON.stringify(S));storageIssue='';return true}
+  try{const previous=localStorage.getItem(KEY), next=JSON.stringify(S);localStorage.setItem(KEY,next);storageIssue='';if(previous&&previous!==next)snapshotHistory(previous);return true}
   catch(e){storageIssue=e&&e.name==='QuotaExceededError'?'El almacenamiento del navegador está lleno. Descarga un respaldo y libera espacio.':'No se pudieron guardar los cambios en este navegador.';return false}
 };
 const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -106,6 +116,7 @@ function viewAj(){
 const s=S.set,m=msg;msg='';
 const th=[['auto','Automático'],['light','Claro'],['dark','Oscuro']];
 return `<h1>Ajustes</h1><p class="sub">A tu gusto</p>
+${accountPanel()}
 <div class="card"><h2>Perfil</h2><input id="s-name" data-act="name" placeholder="Tu nombre (aparece en el inicio)" maxlength="30" value="${esc(s.name)}" aria-label="Tu nombre"></div>
 <div class="card"><h2>Personalizar</h2><p class="mute">Acomoda las piezas de tus pantallas de inicio: muévelas, cámbiales el tamaño, quítalas o agrégalas.</p><button class="btn full" data-hm="cust">Personalizar inicio</button></div>
 <div class="card"><h2>Apariencia</h2><div class="seg">${th.map(t=>`<button data-act="theme" data-v="${t[0]}" aria-pressed="${s.theme===t[0]}">${t[1]}</button>`).join('')}</div>
@@ -118,7 +129,7 @@ return `<h1>Ajustes</h1><p class="sub">A tu gusto</p>
 <div class="card"><h2>Símbolo de moneda</h2><input id="s-cur" data-act="cur" maxlength="3" value="${esc(s.cur)}" aria-label="Símbolo de moneda"></div>
 ${ntfCard()}<div class="card"><h2>Historial</h2><label class="row"><input type="checkbox" data-act="pastedit" ${s.pastedit!==false?'checked':''}><span class="grow">Editar días anteriores desde las tarjetas de semana</span></label><p class="mute" style="margin:0">Aplica a la tarjeta de semana de Finanzas y de Rutinas. La lista de movimientos del mes en Finanzas no cambia. Los días que aún no llegan no se pueden editar.</p></div>
 <div class="card"><h2>Tutoriales</h2><p class="mute" style="margin-top:0">Vuelve a ver la guía de cada sección. Se abre al momento.</p><div class="grid"><button class="btn alt" data-act="tutplay" data-v="hoy">Inicio</button><button class="btn alt" data-act="tutplay" data-v="entreno">Entrenamientos</button><button class="btn alt" data-act="tutplay" data-v="habitos">Rutinas</button></div><div class="grid" style="margin-top:8px"><button class="btn alt" data-act="tutplay" data-v="finanzas">Finanzas</button><button class="btn" data-act="tutreset">Activar todos de nuevo</button></div>${tnote?`<p class="mute" role="status" style="margin-bottom:0">${tnote}</p>`:''}</div>
-<div class="card"><h2>Respaldo y protección de datos</h2><p class="mute" style="margin-top:0">Tus datos se guardan en este navegador. Descarga una copia JSON y guárdala en un lugar seguro. Para recuperar datos, abre un archivo o pega el contenido aquí y toca Restaurar. Último respaldo: ${S.set.lastBackup?new Date(S.set.lastBackup).toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}):'nunca'}.</p>${storageIssue?`<p role="alert" style="color:var(--neg)">${esc(storageIssue)}</p>`:'<p class="mute" role="status">Almacenamiento local: disponible en este navegador.</p>'}${recoveryRaw?'<p class="mute">Se conservó el contenido que no pudo leerse. No se reemplazará automáticamente.</p><button class="btn alt full" data-act="recoverraw">Copiar contenido local al área de respaldo</button>':''}<textarea id="s-bk" rows="4" aria-label="Respaldo"></textarea><div class="grid"><button class="btn" data-act="bkdl">Descargar respaldo JSON</button><button class="btn alt" data-act="csv">Exportar movimientos CSV</button></div><div class="grid" style="margin-top:8px"><button class="btn alt" data-act="backup">Preparar texto</button><label class="btn alt" style="text-align:center;cursor:pointer">Abrir archivo<input id="s-bkf" type="file" accept=".json,application/json" hidden></label></div><button class="btn alt full" style="margin-top:8px" data-act="restore">Validar y restaurar respaldo</button>${m?`<p role="status" class="mute">${m}</p>`:''}</div>
+${historyPanel()}\n<div class="card"><h2>Respaldo y protección de datos</h2><p class="mute" style="margin-top:0">Tus datos se guardan en este navegador. Descarga una copia JSON y guárdala en un lugar seguro. Para recuperar datos, abre un archivo o pega el contenido aquí y toca Restaurar. Último respaldo: ${S.set.lastBackup?new Date(S.set.lastBackup).toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}):'nunca'}.</p>${storageIssue?`<p role="alert" style="color:var(--neg)">${esc(storageIssue)}</p>`:'<p class="mute" role="status">Almacenamiento local: disponible en este navegador.</p>'}${recoveryRaw?'<p class="mute">Se conservó el contenido que no pudo leerse. No se reemplazará automáticamente.</p><button class="btn alt full" data-act="recoverraw">Copiar contenido local al área de respaldo</button>':''}<textarea id="s-bk" rows="4" aria-label="Respaldo"></textarea><div class="grid"><button class="btn" data-act="bkdl">Descargar respaldo JSON</button><button class="btn alt" data-act="csv">Exportar movimientos CSV</button></div><div class="grid" style="margin-top:8px"><button class="btn alt" data-act="backup">Preparar texto</button><label class="btn alt" style="text-align:center;cursor:pointer">Abrir archivo<input id="s-bkf" type="file" accept=".json,application/json" hidden></label></div><button class="btn alt full" style="margin-top:8px" data-act="restore">Validar y restaurar respaldo</button>${m?`<p role="status" class="mute">${m}</p>`:''}</div>
 <button class="btn full ${armed?'warn':'alt'}" data-act="wipe">${armed?'Toca otra vez para borrar todo':'Borrar todos los datos'}</button>`}
 const pad=x=>String(x).padStart(2,'0');
 const lun=d=>{const k=(d.getTime()-Date.UTC(2000,0,6,18,14))/864e5/29.530588853;return k-Math.floor(k)};
@@ -820,6 +831,7 @@ const go=e.target.closest('[data-go]');
 if(go){sh=null;toast='';tab=go.dataset.go;armed=false;render();window.scrollTo(0,0);return}
 const el=e.target.closest('[data-act]');if(!el)return;
 const a=el.dataset.act,id=Number(el.dataset.id);if(a!=='tdel')tdArm=null;
+if(a==='accountadd'){const nm=prompt('Nombre para la nueva cuenta local:');if(!nm||!nm.trim())return;const clean=nm.trim().slice(0,30);if(accountRegistry.some(x=>x.name.toLowerCase()===clean.toLowerCase())){alert('Ya existe una cuenta con ese nombre.');return}const oldId=activeAccountId,oldKey=KEY,id='acct-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),key='vida-v1-'+id;try{localStorage.setItem(key,JSON.stringify(DEF));accountRegistry.push({id,name:clean,key,createdAt:Date.now()});activeAccountId=id;KEY=key;persistAccounts();loadAccountData();mergeSet();tab='hoy';msg='Cuenta local creada.';render();window.scrollTo(0,0)}catch(err){accountRegistry=accountRegistry.filter(x=>x.id!==id);activeAccountId=oldId;KEY=oldKey;try{localStorage.removeItem(key);persistAccounts()}catch(_){}alert('No se pudo crear la cuenta. Revisa el espacio disponible del navegador.')}return}
 if(a==='tutplay'){S.tutSeen[el.dataset.v]=false;tab=el.dataset.v;sh=null;mg=null;toast='';save();render();window.scrollTo(0,0);return}
 if(a==='tutreset'){S.tutSeen={};tnote='Listo: los tutoriales se mostrarán de nuevo al entrar a cada sección.';save();render();return}
 if(shAct(a,el))return;
@@ -876,6 +888,16 @@ else if(a==='theme'){S.set.theme=el.dataset.v;applyTheme()}
 else if(a==='pal'){S.set.pal=el.dataset.v;applyTheme()}
 else if(a==='backup'){document.getElementById('s-bk').value=JSON.stringify(makeBackup(),null,2);return}
 else if(a==='recoverraw'){const box=document.getElementById('s-bk');if(box)box.value=recoveryRaw;return}
+else if(a==='historysave'){
+  try{const raw=localStorage.getItem(KEY);msg=snapshotHistory(raw,true)?'Versión guardada.':'No se pudo guardar la versión.'}catch(e){msg='No se pudo acceder al historial.'}
+  render();return;
+}
+else if(a==='historyrestore'){
+  const choice=document.getElementById('history-choice');
+  if(!choice)return;
+  const result=restoreHistory(Number(choice.value));
+  msg=result.ok?'Versión recuperada.':result.message;render();return;
+}
 else if(a==='restore'){
   const result=restoreBackupText(val('s-bk'));
   if(!result.ok){msg=result.message;render();return}
@@ -902,6 +924,7 @@ else return;
 save();render()});
 
 document.addEventListener('change',e=>{
+if(e.target.id==='account-select'){const id=e.target.value;if(switchAccount(id)){tab='hoy';msg='Cuenta cambiada.';render();window.scrollTo(0,0)}else{e.target.value=activeAccountId;alert(storageIssue||'No se pudo cambiar de cuenta.');}return}
 const el=e.target.closest('[data-act]');if(!el)return;
 if(el.dataset.act==='ex'){const w=S.wk[today()]=S.wk[today()]||{};w[el.dataset.i]=el.checked}
 else if(el.dataset.act==='hab'){const h=S.habits.find(x=>x.id===Number(el.dataset.id));if(el.checked)h.done[today()]=true;else delete h.done[today()];if(h.q){h.cnt=h.cnt||{};if(el.checked)h.cnt[today()]=Math.max(h.cnt[today()]||0,h.q.g);else delete h.cnt[today()]}}

@@ -1,25 +1,24 @@
-MI DÍA 2.2 - Código modularizado
+MI DÍA 2.3 - Historial local
 
-Esta versión separa el JavaScript en archivos por responsabilidad, sin cambiar el modelo de datos ni la clave localStorage vida-v1.
+Publica todos los archivos y carpetas manteniendo la estructura de MI DÍA 2.2.
+La clave principal vida-v1 y el formato de respaldo se mantienen.
 
-Estructura:
-- index.html: interfaz y estilos.
-- js/core.js: lógica compartida, vistas principales y eventos generales.
-- js/notifications.js: avisos y exportación al calendario (.ics).
-- js/backup.js: copias de seguridad, restauración y exportación CSV.
-- js/dashboard.js: tablero personalizable y sus interacciones.
-- js/pwa.js: registro del Service Worker y solicitud de almacenamiento persistente.
-- sw.js: caché y funcionamiento PWA.
-- manifest.webmanifest e iconos: instalación.
+En Ajustes > Historial local:
+- Hasta cinco versiones anteriores en este navegador.
+- Se guarda una versión anterior cuando cambian los datos, como máximo cada 15 minutos.
+- Puedes guardar una versión manualmente o restaurar una versión con confirmación.
+- Al restaurar se intenta conservar la versión actual en el historial y descargar un respaldo JSON.
 
-IMPORTANTE: publica todos los archivos y carpetas manteniendo esta estructura. No subas solo index.html.
+El historial es local y puede perderse si se borran los datos del navegador. Descarga respaldos JSON externos periódicamente. Si el almacenamiento está lleno, el historial puede fallar; revisa los avisos en Ajustes.
+No incluye sincronización entre dispositivos.
+Service Worker: mi-dia-v10.
+Antes de actualizar, descarga un respaldo JSON desde Ajustes. Publica todos los archivos, no solo index.html.
 
-Compatibilidad y seguridad:
-- Se conserva la clave de almacenamiento vida-v1.
-- Se conserva el formato de respaldo existente.
-- Los scripts se cargan en orden como scripts clásicos para mantener las dependencias compartidas de la versión anterior.
-- El Service Worker utiliza mi-dia-v9 y precarga los archivos JavaScript.
 
-Antes de actualizar una instalación existente, descarga un respaldo JSON desde Ajustes. Después de publicar, recarga la aplicación; si muestra una versión anterior, cierra la PWA y vuelve a abrirla.
-
-Esta entrega es una reorganización estructural. No sustituye una prueba funcional completa en navegador ni una prueba de restauración con datos reales.
+MI DÍA 2.4.1 — Cuentas locales (base inicial)
+- Permite crear y cambiar entre varias cuentas dentro del mismo navegador/dispositivo.
+- Cada cuenta guarda sus datos en una clave local independiente. La cuenta principal conserva la clave histórica vida-v1.
+- El historial de versiones también queda separado por cuenta; el historial anterior se copia a la cuenta principal al inicializar esta versión.
+- Las cuentas locales no son un sistema de autenticación ni protegen datos frente a otras personas que usen el mismo navegador.
+- Esta versión todavía NO sincroniza por Wi-Fi, QR ni internet. Tampoco incorpora servidor.
+- Antes de probar, descarga un respaldo JSON desde Ajustes. La cuenta principal mantiene sus datos anteriores.

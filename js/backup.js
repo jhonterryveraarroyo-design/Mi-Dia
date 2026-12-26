@@ -1,4 +1,4 @@
-// MI DÍA 2.2 — backup.js
+// MI DÍA 2.4.1 — backup.js
 // Scripts clásicos cargados en orden para conservar las dependencias existentes.
 /* ===== Respaldo ===== */
 const dl=(n,t,m)=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);return true}catch(e){storageIssue='El navegador no permitió generar la descarga.';return false}};
@@ -26,6 +26,7 @@ function restoreBackupText(raw){
     validateBackup(candidate);
     if(!confirm('Esto reemplazará los datos actuales de MI DÍA. Primero se descargará una copia de los datos actuales. ¿Deseas continuar?'))return {ok:false,message:'Restauración cancelada.'};
     previous=JSON.parse(JSON.stringify(S));
+    if(!recoveryRaw){try{snapshotHistory(localStorage.getItem(KEY),true)}catch(_){}}
     dl('mi-dia-respaldo-anterior-'+today()+'.json',JSON.stringify(makeBackup(previous),null,2),'application/json');
     if(recoveryRaw)dl('mi-dia-datos-locales-no-legibles-'+today()+'.txt',recoveryRaw,'text/plain');
     S=JSON.parse(JSON.stringify(candidate));
@@ -55,3 +56,41 @@ const d=Math.floor((Date.now()-(S.set.lastBackup||S.set.first))/864e5),b=documen
 b.innerHTML=`<div><b>Haz un respaldo de tus datos</b><div class="mute">${S.set.lastBackup?'Hace '+d+' días del último respaldo.':'Aún no has hecho ninguno.'} Si se borran los datos del navegador, se pierden.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-bk="dl">Descargar</button><button class="btn alt" data-bk="snz">Recordarme en 7 días</button></div>`;document.body.appendChild(b)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;if(b.dataset.bk==='dl')bkFile();else S.set.bkSnooze=Date.now()+7*864e5;save();bkSync()});
 document.addEventListener('change',e=>{if(e.target.id!=='s-bkf')return;const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{const a=document.getElementById('s-bk');if(a)a.value=t})});
+
+/* Historial local por cuenta; independiente de los datos principales. */
+const HISTORY_KEY='mi-dia-history-v1', HISTORY_LIMIT=5, HISTORY_INTERVAL=15*60*1000;
+let historyIssue='';
+function readHistory(){
+  const raw=localStorage.getItem(HISTORY_KEY);
+  if(!raw)return [];
+  const list=JSON.parse(raw);
+  if(!Array.isArray(list))throw new Error('Historial no válido.');
+  return list;
+}
+function snapshotHistory(raw,force=false){
+  if(!raw)return false;
+  try{
+    const data=JSON.parse(raw); validateBackup(data);
+    const list=readHistory(), now=Date.now();
+    if(list[0]&&list[0].raw===raw){historyIssue='';return true}
+    if(!force&&list[0]&&now-list[0].time<HISTORY_INTERVAL)return true;
+    const next=[{time:now,raw},...list].slice(0,HISTORY_LIMIT);
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(next));
+    historyIssue='';return true;
+  }catch(e){historyIssue='No se pudo guardar el historial local. Descarga un respaldo JSON.';return false}
+}
+function historyPanel(){
+  let list=[];
+  try{list=readHistory()}catch(e){historyIssue='No se pudo leer el historial local.'}
+  return `<div class="card"><h2>Historial local</h2><p class="mute">Hasta ${HISTORY_LIMIT} versiones anteriores en este navegador. Se guardan al cambiar los datos, como máximo una vez cada 15 minutos. No sustituyen un respaldo descargado.</p>
+  ${historyIssue?`<p role="alert">${esc(historyIssue)}</p>`:''}
+  ${list.length?`<label for="history-choice">Versión para recuperar</label><select id="history-choice" class="full">${list.map((v,i)=>`<option value="${i}">${esc(new Date(v.time).toLocaleString('es-EC'))}</option>`).join('')}</select><button class="btn alt full" data-act="historyrestore">Restaurar versión seleccionada</button>`:'<p class="mute">Todavía no hay versiones anteriores.</p>'}
+  <button class="btn alt full" data-act="historysave">Guardar versión actual</button></div>`;
+}
+function restoreHistory(index){
+  try{
+    const list=readHistory(), item=list[index];
+    if(!item||typeof item.raw!=='string')return {ok:false,message:'Versión no disponible.'};
+    return restoreBackupText(JSON.stringify(makeBackup(JSON.parse(item.raw))));
+  }catch(e){return {ok:false,message:'No se pudo leer esta versión.'}}
+}

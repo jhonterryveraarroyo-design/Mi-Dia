@@ -22,3 +22,15 @@ MI DÍA 2.4.1 — Cuentas locales (base inicial)
 - Las cuentas locales no son un sistema de autenticación ni protegen datos frente a otras personas que usen el mismo navegador.
 - Esta versión todavía NO sincroniza por Wi-Fi, QR ni internet. Tampoco incorpora servidor.
 - Antes de probar, descarga un respaldo JSON desde Ajustes. La cuenta principal mantiene sus datos anteriores.
+
+
+MI DÍA 2.4.2 — Contraseña y sesiones locales
+- Cada cuenta local puede tener su propia contraseña.
+- Las contraseñas se verifican mediante PBKDF2-HMAC-SHA-256 (310.000 iteraciones) con sal aleatoria individual; no se guardan en texto plano.
+- En cada dispositivo se puede elegir entre solicitar la contraseña al abrir o mantener la sesión iniciada.
+- Se puede bloquear la aplicación desde Ajustes > Seguridad de la cuenta.
+- Las cuentas que ya existían solicitan configurar una contraseña la primera vez que se abren en esta versión. Los datos anteriores se mantienen en sus claves locales.
+- Las cuentas nuevas requieren contraseña durante su creación.
+IMPORTANTE: este sistema controla el acceso dentro de la interfaz, pero NO cifra los datos de la aplicación almacenados en localStorage. No debe considerarse protección frente a alguien con acceso técnico al navegador o al perfil del dispositivo. La recuperación de contraseña no está incluida; si se pierde, no hay restablecimiento automático.
+- Requiere navegador moderno con Web Crypto y contexto seguro (HTTPS o localhost).
+Service Worker actualizado: mi-dia-v12.

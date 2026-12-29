@@ -34,3 +34,14 @@ MI DÍA 2.4.2 — Contraseña y sesiones locales
 IMPORTANTE: este sistema controla el acceso dentro de la interfaz, pero NO cifra los datos de la aplicación almacenados en localStorage. No debe considerarse protección frente a alguien con acceso técnico al navegador o al perfil del dispositivo. La recuperación de contraseña no está incluida; si se pierde, no hay restablecimiento automático.
 - Requiere navegador moderno con Web Crypto y contexto seguro (HTTPS o localhost).
 Service Worker actualizado: mi-dia-v12.
+
+
+MI DÍA 2.4.3 — Sincronización local inicial
+- Añade un panel para configurar el servicio local de sincronización, probar conexión y sincronizar manualmente.
+- Incluye modo automático (revisión aproximada cada 30 segundos mientras la app está abierta y visible) o solo manual. El botón manual está disponible en ambos modos.
+- Incluye un servicio Node.js local para ejecutar en la computadora anfitriona. Consulta sync-server/LEEME_SERVIDOR.txt.
+- Los datos se sincronizan por cuenta; contraseñas, hashes de contraseña y sesiones no se transmiten. El historial continúa siendo local en cada dispositivo.
+- Usa revisiones y huellas SHA-256 para detectar cambios y conflictos. Las decisiones de reemplazo requieren confirmación; al descargar datos se crea un respaldo local. El servidor conserva hasta cinco versiones anteriores por cuenta.
+- La sincronización usa instantáneas completas en esta etapa, no cambios incrementales.
+IMPORTANTE: el servicio inicial usa HTTP en la red local y un código aleatorio de conexión. Utilízalo únicamente en una red Wi-Fi de confianza; no publiques el puerto en internet ni compartas el código. Algunos navegadores pueden bloquear el acceso desde GitHub Pages HTTPS hacia HTTP local o solicitar permiso de red local. La compatibilidad debe probarse en los dispositivos concretos.
+Service Worker actualizado: mi-dia-v13.

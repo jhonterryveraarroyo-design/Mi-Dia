@@ -1,0 +1,31 @@
+MI DÍA 2.4.3 — SERVICIO DE SINCRONIZACIÓN LOCAL
+
+REQUISITOS
+- Windows, macOS o Linux con Node.js 18 o superior.
+- Computadora y teléfono en la misma red Wi-Fi.
+- Mantener esta ventana abierta mientras se sincroniza.
+
+INICIO EN WINDOWS
+1. Haz doble clic en INICIAR_SINCRONIZACION_WINDOWS.bat, ubicado en la carpeta principal.
+2. Si Windows pregunta por el firewall, permite el acceso únicamente en redes privadas/de confianza.
+3. La ventana mostrará una dirección, por ejemplo http://192.168.1.10:47831, y un código de conexión.
+4. En MI DÍA > Ajustes > Sincronización, introduce esa dirección y el código.
+5. Pulsa Guardar configuración, Probar conexión y luego Sincronizar ahora.
+
+EN OTROS SISTEMAS
+Abre una terminal dentro de sync-server y ejecuta: node server.js
+
+SEGURIDAD Y DATOS
+- El servicio escucha en la red local (puerto 47831) y exige un código aleatorio de 256 bits.
+- Mantén el código privado y usa solo redes Wi-Fi de confianza. Esta primera versión usa HTTP dentro de la LAN; no debe usarse en redes públicas ni reenviar el puerto a internet.
+- El servidor guarda datos JSON por cuenta dentro de sync-server/data y conserva hasta cinco versiones anteriores del estado del servidor por cuenta.
+- No se envían contraseñas, hashes de contraseña ni preferencias de sesión.
+- El historial local no se sincroniza; permanece independiente en cada dispositivo.
+- Antes de reemplazar datos en una sincronización inicial o resolver un conflicto, MI DÍA solicita confirmación. Al descargar datos crea un respaldo JSON local.
+- Guarda una copia de la carpeta sync-server/data como respaldo adicional.
+
+LIMITACIONES DE ESTA ETAPA
+- Esta es la primera base funcional de sincronización por instantáneas completas, no sincronización incremental.
+- Los navegadores pueden bloquear solicitudes desde una PWA HTTPS hacia una dirección HTTP de la red local o pedir permiso de acceso a la red local. La compatibilidad depende del navegador y de su versión. Si la prueba falla, no fuerces permisos en redes no confiables; la etapa siguiente abordará el emparejamiento y las restricciones del navegador.
+- El primer enlace de cuentas usa el nombre de la cuenta. Utiliza el mismo nombre de cuenta en los dispositivos que quieras enlazar.
+- La sincronización automática se ejecuta aproximadamente cada 30 segundos mientras la aplicación está abierta y visible. El botón manual sigue disponible en ambos modos.

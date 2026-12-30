@@ -23,7 +23,7 @@ async function syncNow(silent=false){if(syncBusy)return false;syncBusy=true;cons
   const localHash=await syncHash(localRaw);const remote=await syncFetch('/api/state?account='+encodeURIComponent(syncId));
   let base=null;try{base=JSON.parse(localStorage.getItem(syncBaseKey())||'null')}catch(_){}
   const push=async(expectedRevision)=>{const result=await syncFetch('/api/state?account='+encodeURIComponent(syncId),{method:'PUT',body:JSON.stringify({revision:expectedRevision,data:JSON.parse(localRaw),hash:localHash})});localStorage.setItem(syncBaseKey(),JSON.stringify({revision:result.revision,hash:localHash}));syncStatus('Sincronización completada. Tus cambios están en la computadora.',true);return true;};
-  const pull=async(remoteState)=>{validateBackup(remoteState.data);const old=JSON.parse(localRaw);dl('mi-dia-respaldo-antes-de-sincronizar-'+today()+'.json',JSON.stringify(makeBackup(old),null,2),'application/json');try{snapshotHistory(localRaw,true)}catch(_){}S=JSON.parse(JSON.stringify(remoteState.data));mergeSet();if(!save())throw new Error(storageIssue||'No se pudieron aplicar los datos recibidos.');localStorage.setItem(syncBaseKey(),JSON.stringify({revision:remoteState.revision,hash:remoteState.hash}));syncStatus('Datos recibidos de la computadora. Se guardó un respaldo previo.',true);return true;};
+  const pull=async(remoteState)=>{validateBackup(remoteState.data);const old=JSON.parse(localRaw);dl('mi-dia-respaldo-antes-de-sincronizar-'+today()+'.json',JSON.stringify(makeBackup(old),null,2),'application/json');try{snapshotHistory(localRaw,true)}catch(_){}S=JSON.parse(JSON.stringify(remoteState.data));mergeSet();if(!save())throw new Error(storageIssue||'No se pudieron aplicar los datos recibidos.');const lh=await syncHash(localStorage.getItem(KEY));localStorage.setItem(syncBaseKey(),JSON.stringify({revision:remoteState.revision,hash:remoteState.hash,local:lh}));syncStatus('Datos recibidos de la computadora. Se guardó un respaldo previo.',true);return true;};
   if(!remote.exists){await push(0);return true;}
   if(!base){if(remote.hash===localHash){localStorage.setItem(syncBaseKey(),JSON.stringify({revision:remote.revision,hash:remote.hash}));syncStatus('Este dispositivo ya coincide con la computadora.',true);return true;}
     const download=confirm('Es la primera sincronización de esta cuenta y la computadora ya tiene datos.\n\nAceptar: descargar los datos de la computadora a este dispositivo (se guardará un respaldo local).\nCancelar: conservar los datos de este dispositivo y continuar con una segunda confirmación para publicarlos.');
@@ -31,7 +31,7 @@ async function syncNow(silent=false){if(syncBusy)return false;syncBusy=true;cons
     if(!confirm('Confirmación final: ¿reemplazar los datos de la computadora con los de ESTE dispositivo? Antes se conservará la versión actual de la computadora en el servidor.')){syncStatus('Primera sincronización cancelada; no se modificaron los datos.');return false;}
     await push(remote.revision);return true;
   }
-  const localChanged=localHash!==base.hash,remoteChanged=remote.hash!==base.hash;
+  const localChanged=localHash!==(base.local||base.hash),remoteChanged=remote.hash!==base.hash;
   if(!localChanged&&!remoteChanged){syncStatus('Los dispositivos ya están actualizados.',true);return true;}
   if(!localChanged&&remoteChanged){await pull(remote);return true;}
   if(localChanged&&!remoteChanged){await push(remote.revision);return true;}

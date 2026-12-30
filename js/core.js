@@ -763,7 +763,7 @@ function tutAct(a){if(!tut)return;
 if(a==='next'&&tut.i<TUT[tut.k].length-1){tut.i++;tutDraw();return}
 if(a==='back'&&tut.i>0){tut.i--;tutDraw();return}
 if(a==='skip'||a==='next'){S.tutSeen[tut.k]=true;tut=null;save();tutClear()}}
-function tutSync(){if(tab!=='ajustes')tnote='';
+function tutSync(){if((typeof authUnlocked!=='undefined'&&!authUnlocked)||(typeof L!=='undefined'&&L)){tut=null;tutClear();return}if(tab!=='ajustes')tnote='';
 if(tut&&tut.k!==tab){tut=null;tutClear()}
 if(!tut&&TUT[tab]&&!S.tutSeen[tab]&&!(tab==='entreno'&&mg)&&!sh)tut={k:tab,i:0};
 if(tut)tutDraw()}

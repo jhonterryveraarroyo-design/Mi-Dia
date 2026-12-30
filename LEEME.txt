@@ -36,7 +36,7 @@ IMPORTANTE: este sistema controla el acceso dentro de la interfaz, pero NO cifra
 Service Worker actualizado: mi-dia-v12.
 
 
-MI DÍA 2.4.3 — Sincronización local inicial
+MI DÍA 2.4.4 — Sincronización local inicial
 - Añade un panel para configurar el servicio local de sincronización, probar conexión y sincronizar manualmente.
 - Incluye modo automático (revisión aproximada cada 30 segundos mientras la app está abierta y visible) o solo manual. El botón manual está disponible en ambos modos.
 - Incluye un servicio Node.js local para ejecutar en la computadora anfitriona. Consulta sync-server/LEEME_SERVIDOR.txt.
@@ -45,3 +45,18 @@ MI DÍA 2.4.3 — Sincronización local inicial
 - La sincronización usa instantáneas completas en esta etapa, no cambios incrementales.
 IMPORTANTE: el servicio inicial usa HTTP en la red local y un código aleatorio de conexión. Utilízalo únicamente en una red Wi-Fi de confianza; no publiques el puerto en internet ni compartas el código. Algunos navegadores pueden bloquear el acceso desde GitHub Pages HTTPS hacia HTTP local o solicitar permiso de red local. La compatibilidad debe probarse en los dispositivos concretos.
 Service Worker actualizado: mi-dia-v13.
+
+
+VINCULAR UN TELÉFONO CON LA CUENTA DE LA COMPUTADORA (2.4.4)
+------------------------------------------------------------
+En la computadora (anfitriona):
+1. Abre INICIAR_SINCRONIZACION_WINDOWS.bat y deja la ventana abierta.
+2. En MI DÍA: Ajustes > Sincronización. Escribe http://localhost:47831 y el código de conexión que muestra la ventana. Guarda y pulsa "Sincronizar ahora" para subir tus datos.
+3. En Ajustes > Vincular un teléfono pulsa "Mostrar código para vincular un teléfono". Verás un QR, la dirección y un código corto de 8 caracteres (vence en 10 minutos y solo sirve una vez).
+
+En el teléfono (misma red Wi-Fi):
+- Opción 1: escanea el QR con la cámara. Se abre MI DÍA con los datos escritos. Toca "Conectar".
+- Opción 2: abre MI DÍA, en la primera pantalla toca "Ya tengo cuenta en mi computadora · Vincular" y escribe la dirección y el código.
+Después elige tu cuenta y crea una contraseña para el teléfono (cada dispositivo tiene la suya; no se comparten).
+
+Compatibilidad: Chrome en Android 142 o superior pide un permiso de "red local": acéptalo. Firefox y Safari (iPhone) pueden bloquear la conexión desde una página segura (https) hacia la computadora (http). En iPhone, la app agregada a la pantalla de inicio guarda sus datos aparte de Safari: haz el vínculo dentro de la app instalada.

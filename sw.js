@@ -1,5 +1,5 @@
 // Cambia este número cada vez que actualices la app (opcional, ayuda a limpiar cachés viejas).
-const CACHE='mi-dia-v14';
+const CACHE='mi-dia-v15';
 const BASE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./js/core.js','./js/auth.js','./js/sync.js','./js/qr.js','./js/link.js','./js/notifications.js','./js/backup.js','./js/dashboard.js','./js/pwa.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

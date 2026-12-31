@@ -1,3 +1,29 @@
+MI DÍA 2.4.5 — Ajustes reorganizados
+
+Esta versión reorganiza la sección Ajustes con navegación híbrida:
+- Pantalla principal con categorías visuales.
+- Cada categoría abre una pantalla interna con sus controles agrupados.
+- En móvil las categorías se muestran en una sola columna; en pantallas amplias se muestran en dos columnas.
+- Se mantienen los controles y acciones existentes de cuentas, seguridad, apariencia, preferencias, notificaciones, sincronización, historial y respaldos.
+- No cambia el formato de datos ni las claves de almacenamiento de las cuentas.
+
+Categorías:
+- Cuenta y seguridad.
+- Apariencia.
+- Preferencias.
+- Notificaciones y ayuda.
+- Sincronización.
+- Datos y respaldos.
+
+Antes de actualizar:
+1. En la versión que estás usando, entra en Ajustes y descarga un respaldo JSON de cada cuenta que quieras conservar.
+2. Conserva también la carpeta sync-server y sus archivos locales (especialmente datos y código de conexión si existen); no los publiques ni los compartas.
+3. Descomprime este ZIP y publica todos sus archivos y carpetas en el repositorio, reemplazando los archivos de la versión anterior.
+4. Abre MI DÍA, recarga completamente la página y vuelve a entrar en Ajustes.
+
+La reorganización es de interfaz: no modifica la arquitectura de sincronización ni convierte la contraseña local en cifrado de los datos.
+Service Worker: mi-dia-v15.
+
 MI DÍA 2.3 - Historial local
 
 Publica todos los archivos y carpetas manteniendo la estructura de MI DÍA 2.2.
